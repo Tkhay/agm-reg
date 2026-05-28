@@ -1,0 +1,175 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f1f5f9;
+}
+
+.registration-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  font-family: "Segoe UI", Roboto, Helvetica, sans-serif;
+  /* Replace url target with a live absolute path if background isn't dragged into vercel root */
+  background-image: url("moba-agm-bg.jpeg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.moba-premium-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 28px;
+  padding: 40px 32px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  border: none;
+}
+
+.text-center-head {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.text-center-head h1 {
+  color: #111111;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.text-center-head p {
+  color: #64748b;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.input-field-group {
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.input-field-group label {
+  display: block;
+  color: #111111;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.input-field-group input {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #111111;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.input-field-group input:focus {
+  border-color: #990000;
+  background: #ffffff;
+}
+
+.input-field-group small {
+  display: block;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 6px;
+}
+
+#autocompleteDropdown {
+  position: absolute;
+  width: 100%;
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  margin-top: 4px;
+}
+
+/* Custom list items inside dropdown */
+.dropdown-item-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  color: #111111;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.15s ease;
+}
+
+.dropdown-item-btn:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item-btn:hover {
+  background-color: #f8fafc;
+  color: #990000;
+}
+
+#btnSubmitAttendance {
+  width: 100%;
+  background-color: #990000;
+  color: #ffffff;
+  border: none;
+  border-radius: 100px;
+  padding: 16px 24px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(153, 0, 0, 0.2);
+}
+
+#btnSubmitAttendance:disabled {
+  background-color: #cbd5e1;
+  color: #94a3b8;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.assistance-footer {
+  text-align: center;
+  margin-top: 28px;
+}
+
+.assistance-footer a {
+  color: #990000;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.assistance-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Clear number arrows */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}

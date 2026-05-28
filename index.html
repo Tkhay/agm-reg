@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>7th MOBA AGM Gate Check-In</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="registration-container">
+      <div class="moba-premium-card">
+        <div class="text-center-head">
+          <h1>Welcome!</h1>
+          <p>Register your attendance for the 7th MOBA AGM.</p>
+        </div>
+
+        <div class="input-field-group">
+          <label for="alumnusSearch">1. Search Your Name</label>
+          <input
+            type="text"
+            id="alumnusSearch"
+            placeholder="Type your name..."
+            autocomplete="off"
+          />
+          <div id="autocompleteDropdown" class="d-none"></div>
+        </div>
+
+        <div id="verificationGroup" class="input-field-group d-none">
+          <label for="yearGroupPin">2. Enter Year Group Pin</label>
+          <input
+            type="number"
+            id="yearGroupPin"
+            placeholder="e.g., 2012"
+            pattern="\d*"
+          />
+          <small>Use your graduation year to verify access.</small>
+        </div>
+
+        <button type="button" id="btnSubmitAttendance" disabled>
+          Confirm My Attendance
+        </button>
+
+        <div class="assistance-footer">
+          <a href="#">Need assistance at the gate?</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
