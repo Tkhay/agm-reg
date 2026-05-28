@@ -8,10 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let selectedAlumnusId = null;
   let selectedAlumnusName = "";
 
-  // 🔴 PASTE YOUR COPIED PUBLIC POWER AUTOMATE WEBHOOK HTTP POST URL HERE
-  const FLOW_WEBHOOK_URL = "YOUR_POWER_AUTOMATE_HTTP_URL_HERE";
-
-  // Client-side search engine logic (debounced)
+  // Client-side search — debounced, proxied through /api/search
   let debounceTimer;
   alumnusSearch.addEventListener("input", function () {
     clearTimeout(debounceTimer);
@@ -23,19 +20,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     debounceTimer = setTimeout(() => {
-      // Local fallback array - update with your lookup data
-      const sampleDatabase = [
-        { id: 1, name: "Divine Kpe", year: 2010 },
-        { id: 2, name: "Eric Osei", year: 2012 },
-        { id: 3, name: "David Mensah", year: 2005 },
-        { id: 9, name: "James Divine Acquaah", year: 1958 },
-      ];
-
-      const filteredResults = sampleDatabase.filter((item) =>
-        item.name.toLowerCase().includes(query.toLowerCase()),
-      );
-
-      renderDropdown(filteredResults);
+      fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        .then((res) => {
+          if (!res.ok) throw new Error(`Search failed (HTTP ${res.status})`);
+          return res.json();
+        })
+        .then((results) => renderDropdown(results))
+        .catch((err) => {
+          console.error("Search error:", err.message);
+          renderDropdown([]);
+        });
     }, 300);
   });
 
@@ -70,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
     autocompleteDropdown.classList.remove("d-none");
   }
 
-  // Dismiss dropdown clicking off-target
+  // Dismiss dropdown when clicking outside
   document.addEventListener("click", function (e) {
     if (
       !alumnusSearch.contains(e.target) &&
@@ -80,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Enforce 4 digit validation logic before processing submissions
+  // Enable submit only when 4 digits are entered
   yearGroupPin.addEventListener("input", function () {
     if (this.value.trim().length === 4) {
       btnSubmitAttendance.removeAttribute("disabled");
@@ -89,46 +83,54 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Fire standard public payload post
+  // Submit attendance via secure /api/checkin proxy
   btnSubmitAttendance.addEventListener("click", function () {
     const pinValue = yearGroupPin.value.trim();
 
     btnSubmitAttendance.setAttribute("disabled", "true");
     btnSubmitAttendance.innerText = "Verifying details...";
 
-    const payload = {
-      recordId: parseInt(selectedAlumnusId),
-      name: selectedAlumnusName,
-      yearGroup: parseInt(pinValue),
-    };
-
-    fetch(FLOW_WEBHOOK_URL, {
+    fetch("/api/checkin", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recordId: parseInt(selectedAlumnusId),
+        name: selectedAlumnusName,
+        yearGroup: parseInt(pinValue),
+      }),
     })
       .then(async (response) => {
-        const data = await response.json();
-        if (response.ok && data.status === "Success") {
-          alert(
-            `🎉 Check-in Successful! Welcome back, Senior ${selectedAlumnusName}!`,
-          );
-          location.reload();
+        let data = null;
+        const contentType = response.headers.get("Content-Type") || "";
+
+        if (contentType.includes("application/json")) {
+          try {
+            data = await response.json();
+          } catch {
+            data = { error: "Unexpected response from server" };
+          }
         } else {
-          alert(
-            `❌ Verification failed: ${data.message || "The Year Group entered does not match our records."}`,
-          );
-          btnSubmitAttendance.removeAttribute("disabled");
-          btnSubmitAttendance.innerText = "Confirm My Attendance";
+          const text = await response.text();
+          data = { error: text || `HTTP ${response.status}` };
         }
+
+        if (response.ok && data?.status === "Success") {
+          alert(`🎉 Check-in Successful! Welcome back, Senior ${selectedAlumnusName}!`);
+          location.reload();
+          return;
+        }
+
+        // Surface the error message from the server (wrong PIN, already attended, etc.)
+        const reason = data?.error || data?.message || `HTTP ${response.status}`;
+        console.error("Check-in failed:", response.status, reason);
+        alert(`❌ Check-in failed: ${reason}`);
+
+        btnSubmitAttendance.removeAttribute("disabled");
+        btnSubmitAttendance.innerText = "Confirm My Attendance";
       })
-      .catch((error) => {
-        console.error("Transmission Error:", error);
-        alert(
-          "⚠️ Network issue routing payload. Confirm gate internet connection.",
-        );
+      .catch((err) => {
+        console.error("Network error:", err.message);
+        alert(`⚠️ Network issue. ${err?.message || "Check your internet connection."}`);
         btnSubmitAttendance.removeAttribute("disabled");
         btnSubmitAttendance.innerText = "Confirm My Attendance";
       });

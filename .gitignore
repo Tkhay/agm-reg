@@ -1,0 +1,13 @@
+# Local environment variables containing sensitive keys — never commit these
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel
